@@ -1,0 +1,12 @@
+project_id = "ozi-furniture"
+
+[api]
+enabled = true
+[db]
+major_version = 17
+[studio]
+enabled = true
+[auth]
+enabled = true
+site_url = "http://localhost:8888"
+additional_redirect_urls = ["http://localhost:8888/**"]
