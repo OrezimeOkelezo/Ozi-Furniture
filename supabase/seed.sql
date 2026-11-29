@@ -1,0 +1,2 @@
+-- Initial categories, delivery zone and store settings are included in the migration.
+-- Add product catalogue records only after confirming prices, descriptions and real product photos.
