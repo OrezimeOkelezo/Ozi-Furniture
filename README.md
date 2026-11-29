@@ -1,23 +1,55 @@
 # Ozi Furniture
 
-A responsive furniture storefront for Ozi Furniture, with a focused product catalogue and WhatsApp enquiries.
+A responsive, Supabase-connected furniture storefront for Ozi Furniture, based in Asaba, Delta State, Nigeria.
 
-## Catalogue
-Seven distinct product concepts with seven unique, original AI-generated product photographs: modern plywood wardrobe, fluted TV console, upholstered cloth bed, plywood kitchen cabinets, three-seater couch, dining table with six chairs, and plywood display shelving.
+## Customer experience
 
-The photographs are illustrative design concepts, not evidence of completed Ozi Furniture jobs or confirmed stock. Replace them with the business's own photographs when available.
+- Editorial, mobile-responsive furniture catalogue with category filters and search.
+- Active products, images, categories and stock load from Supabase. Existing visual catalogue remains a fallback until actual product records are entered.
+- Customer registration, email/password sign-in and persistent sessions.
+- Shopping bag, authenticated checkout, delivery address capture and pay-on-delivery order creation.
+- Customer order history.
+- Custom furniture enquiry form and WhatsApp handoff.
+- Direct phone, WhatsApp, email and shop address links.
 
-## Features
-- Responsive catalogue with category filters and product search
-- Product bag saved in the visitor's browser
-- WhatsApp enquiry flow for selected items and custom projects
-- Direct phone, WhatsApp, email and shop address links
+## Admin
 
-## Design references
-The UI direction uses the user's saved references for e-commerce and interface design: Bagisto and the saved eCommerce projects for catalogue patterns; Ant Design and UI UX Pro Max for consistent interface hierarchy; and Google Model Viewer, Vanta, and the saved 3D portfolio/scroll-animation projects as inspiration for restrained visual presentation. The site is a lightweight original HTML/CSS/JavaScript implementation, not a copy of those repositories.
+The admin panel is available from the account dialog after the owner account is assigned the `admin` role.
+
+1. Register the owner's account on the website and confirm the email.
+2. In Supabase Dashboard → Authentication → Users, copy the owner's UUID.
+3. In SQL Editor, run the following after replacing the placeholder with that exact UUID:
+
+```sql
+insert into public.user_roles(user_id, role)
+values ('REPLACE-WITH-OWNER-USER-UUID', 'admin')
+on conflict do nothing;
+```
+
+Never expose role assignment on the public website.
+
+## Supabase and security
+
+The project configuration is in `supabase/config.js` and the client in `supabase/client.js`. The browser uses only the publishable key. Never place a service-role key, payment secret or webhook secret in frontend files or Git.
+
+The database includes profiles/roles, addresses, categories, products/images/variants, inventory, carts, delivery zones, orders and item snapshots, custom order details, payments, shipments, order history, reviews, wishlists, coupons, notifications and audit logs.
+
+The `place_cod_order` checkout RPC calculates prices from the database, checks/reserves stock, verifies delivery-zone availability, writes order snapshots and a pending pay-on-delivery payment, then clears the cart. It does not accept client-calculated totals.
+
+## Current operating limitations
+
+- Pay-on-delivery order creation is implemented. Payment remains pending until collection is confirmed by an authorized operator.
+- Online card payments are not enabled. They require a Paystack or Flutterwave merchant account, server-side secret keys, initialization and verified webhooks.
+- Custom-furniture enquiries use WhatsApp quotation. Dedicated quote approval, deposit and balance screens still need implementation.
+- Enter actual product prices, genuine product photos and accurate stock before public online ordering. Fallback imagery is illustrative, not proof of completed jobs or available stock.
+- The seeded Asaba delivery zone has a placeholder fee of zero. Set the actual agreed fee before accepting orders.
+
+## Netlify deployment
+
+Static site: publish directory is the repository root and no build command is needed. The feature branch uses Netlify Deploy Preview. Review the pull request before merging; then confirm the production branch and domain in Netlify.
+
+Set Supabase Auth Site URL and allowed redirect URLs to the production domain before opening customer registration.
 
 ## Run locally
-Open `index.html` in a browser. No build step is required.
 
-## Enquiries and deployment
-Product bag and custom project forms prepare WhatsApp messages. The customer must press Send in WhatsApp. This website does not process card payments or provide a server-side order dashboard. To deploy, import the repository in Netlify and set the publish directory to the repository root; no build command is needed.
+Serve the repository root with a static HTTP server. ES modules may not work when opening the HTML directly from a `file://` URL.
