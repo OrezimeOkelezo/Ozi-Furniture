@@ -85,9 +85,10 @@ create table public.inventory (
   quantity_on_hand integer not null default 0 check(quantity_on_hand >= 0),
   quantity_reserved integer not null default 0 check(quantity_reserved >= 0 and quantity_reserved <= quantity_on_hand),
   updated_at timestamptz not null default now(),
-  unique(product_id,variant_id),
   foreign key(product_id,variant_id) references public.product_variants(product_id,id)
 );
+create unique index inventory_product_level_uq on public.inventory(product_id) where variant_id is null;
+create unique index inventory_variant_level_uq on public.inventory(product_id,variant_id) where variant_id is not null;
 create table public.inventory_movements (
   id uuid primary key default gen_random_uuid(),
   inventory_id uuid not null references public.inventory(id),
