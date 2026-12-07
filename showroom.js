@@ -14,6 +14,8 @@ const list=products.filter(p=>(active==="All"||(active==="Decor"?(p.category?.na
 root.innerHTML='<section class="page-shell showroom-page"><p class="eyebrow">THE OZI SHOWROOM</p><h1>Find the piece<br><em>that feels like home.</em></h1><input id="showSearch" class="showroom-search" placeholder="Search wardrobes, couch sets, bedframes..." value="'+esc(search)+'"><nav class="showroom-cats">'+cats.map(c=>'<button data-cat="'+c+'" class="'+(active===c?"active":"")+'">'+(c==="Living"?"Sitting room":c==="Decor"?"Decorations":c==="All"?"All furniture":c)+'</button>').join("")+'</nav><div class="showroom-grid">'+list.map(p=>'<a class="showroom-card" href="'+href(p)+'"><img src="'+esc(p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.[0]?.image_url||"https://placehold.co/700x600/f0ece4/59645a?text=Design+option")+'" alt="'+esc(p.name)+'"><div><span>Design option · confirm availability</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.category?.name||"Furniture")+'</p><strong>'+(p.requires_quote||!p.price_kobo?"Ask for a quote":money(p.price_kobo))+'</strong></div></a>').join("")+'</div></section>';
 $("#showSearch").oninput=e=>{search=e.target.value;showroom();const i=$("#showSearch");i.focus();i.setSelectionRange(search.length,search.length)};
 root.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{active=b.dataset.cat;showroom()});
+document.querySelectorAll("[data-shop-category]").forEach(a=>a.addEventListener("click",()=>{active=a.dataset.shopCategory;location.hash="showroom";showroom()}));
+const hs=$("#searchInput");if(hs){hs.addEventListener("input",e=>{search=e.target.value;location.hash="showroom";showroom()});$("#searchClose")?.addEventListener("click",()=>{search="";hs.value="";showroom()})}
 }
 async function productPage(key){
 let p=products.find(x=>String(x.id)===key||x.slug===key);
@@ -34,7 +36,7 @@ root.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=cart[+b.da
 root.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;sync();cartPage()});
 root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);sync();cartPage()});
 $("#clearShowCart").onclick=()=>{if(confirm("Clear all items from your cart?")){cart=[];sync();cartPage()}};
-$("#showCheckout").textContent=quoteOnly?"Request quote on WhatsApp →":"Proceed to checkout →";$("#showCheckout").onclick=()=>{if(quoteOnly){const lines=cart.map(x=>{const p=products.find(y=>y.id===x.id);return (p?.name||"Furniture")+" | "+(x.variantName||"Options to confirm")+" | Quantity: "+x.qty}).join("\n");window.open("https://wa.me/2349155509005?text="+encodeURIComponent("Hello Ozi Furniture, please prepare a quotation for these showroom selections:\n"+lines)," _blank","noopener");return}window.oziCart=cart;if(cart.length)window.oziCheckout?.()};
+$("#showCheckout").textContent=quoteOnly?"Request quote on WhatsApp →":"Proceed to checkout →";$("#showCheckout").onclick=()=>{if(quoteOnly){const lines=cart.map(x=>{const p=products.find(y=>y.id===x.id);return (p?.name||"Furniture")+" | "+(x.variantName||"Options to confirm")+" | Quantity: "+x.qty}).join("\n");window.open("https://wa.me/2349155509005?text="+encodeURIComponent("Hello Ozi Furniture, please prepare a quotation for these showroom selections:\n"+lines),"_blank","noopener");return}window.oziCart=cart;if(cart.length)window.oziCheckout?.()};
 }
 window.oziCart=cart;window.oziCart=cart;window.oziCart=cart;window.addEventListener("hashchange",route);
 document.addEventListener("ozi:cart-updated",e=>{cart=e.detail||[]});
