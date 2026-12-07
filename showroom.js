@@ -4,10 +4,10 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const money = n => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format((n||0)/100);
 let products=[], cart=JSON.parse(localStorage.getItem("ozi-cart-v2")||"[]"), active="All", search="";
 const root=document.createElement("div"); root.id="showroomApp"; root.hidden=true; document.querySelector("main").after(root);
-function sync(){localStorage.setItem("ozi-cart-v2",JSON.stringify(cart));document.dispatchEvent(new CustomEvent("ozi:cart-updated",{detail:cart}));const n=$("#cartCount");if(n)n.textContent=cart.reduce((a,x)=>a+x.qty,0)}
+function sync(){localStorage.setItem("ozi-cart-v2",JSON.stringify(cart));window.oziCart=cart;document.dispatchEvent(new CustomEvent("ozi:cart-updated",{detail:cart}));const n=$("#cartCount");if(n)n.textContent=cart.reduce((a,x)=>a+x.qty,0)}
 const href=p=>"#product/"+encodeURIComponent(p.slug||p.id);
 async function load(){const q=await supabase.from("products").select("id,name,slug,description,price_kobo,fulfilment,dimensions,materials,category:categories(name),product_images(image_url,alt_text,is_primary,sort_order)").eq("is_active",true).order("is_featured",{ascending:false});if(!q.error)products=q.data||[]}
-function route(){const h=location.hash.slice(1);if(h==="cart"||h.startsWith("product/")){root.hidden=false;document.querySelector("main").hidden=true;if(h==="cart")cartPage();else productPage(decodeURIComponent(h.slice(8)))}else{root.hidden=true;document.querySelector("main").hidden=false}}
+function route(){const h=location.hash.slice(1);if(h==="cart"||h.startsWith("product/")){root.hidden=false;document.querySelector("main").hidden=true;if(h==="cart")cartPage();else productPage(decodeURIComponent(h.slice(8)))}else if(h==="showroom"){document.querySelector("main").hidden=true;root.hidden=false;showroom()}else{root.hidden=true;document.querySelector("main").hidden=false}}
 function showroom(){
 const cats=["All","Living","Dining","Bedroom","Storage","Office","Kitchen","Decor"];
 const list=products.filter(p=>(active==="All"||(p.category?.name||"").toLowerCase().includes(active.toLowerCase()))&&(p.name+" "+(p.category?.name||"")+" "+(p.description||"")).toLowerCase().includes(search.toLowerCase()));
@@ -34,8 +34,8 @@ root.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=cart[+b.da
 root.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;sync();cartPage()});
 root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);sync();cartPage()});
 $("#clearShowCart").onclick=()=>{if(confirm("Clear all items from your cart?")){cart=[];sync();cartPage()}};
-$("#showCheckout").onclick=()=>{if(cart.length)window.oziCheckout?.()};
+$("#showCheckout").onclick=()=>{window.oziCart=cart;if(cart.length)window.oziCheckout?.()};
 }
-window.addEventListener("hashchange",route);
+window.oziCart=cart;window.addEventListener("hashchange",route);
 document.addEventListener("ozi:cart-updated",e=>{cart=e.detail||[]});
 load().then(()=>{sync();if(location.hash==="#cart"||location.hash.startsWith("#product/"))route()});
