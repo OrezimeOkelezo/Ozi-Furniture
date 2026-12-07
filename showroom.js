@@ -36,6 +36,6 @@ root.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart.splice(+b.
 $("#clearShowCart").onclick=()=>{if(confirm("Clear all items from your cart?")){cart=[];sync();cartPage()}};
 $("#showCheckout").onclick=()=>{window.oziCart=cart;if(cart.length)window.oziCheckout?.()};
 }
-window.oziCart=cart;window.addEventListener("hashchange",route);
+window.oziCart=cart;window.oziCart=cart;window.addEventListener("hashchange",route);
 document.addEventListener("ozi:cart-updated",e=>{cart=e.detail||[]});
-load().then(()=>{sync();if(location.hash==="#cart"||location.hash.startsWith("#product/"))route()});
+load().then(()=>{sync();if(location.hash==="#cart"||location.hash==="#showroom"||location.hash.startsWith("#product/"))route()});
