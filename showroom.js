@@ -46,9 +46,35 @@ $("#variant").onchange=e=>{const v=variants.find(x=>x.id===e.target.value);$("#d
 $("#addSelected").onclick=()=>{const v=variants.find(x=>x.id===$("#variant").value);if(!v)return;const old=cart.find(x=>x.id===p.id&&x.variantId===v.id);if(old)old.qty+=qty;else cart.push({id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:true});sync();location.hash="cart"};
 root.querySelectorAll("[data-image]").forEach(b=>b.onclick=()=>{$("#detailHero").src=b.dataset.image});
 }
+
+const renderProductPageBase=productPage;
+productPage=async function(routeKey){
+  const [slug,queryString=""]=routeKey.split("?");
+  const editIndex=new URLSearchParams(queryString).get("edit");
+  await renderProductPageBase(slug);
+  if(editIndex===null)return;
+  const idx=Number(editIndex), old=cart[idx], select=$("#variant");
+  if(!old||!select)return;
+  select.value=old.variantId||"";
+  select.dispatchEvent(new Event("change"));
+  let qty=old.qty||1;
+  $("#qty").textContent=String(qty);
+  $("#qtyMinus").onclick=()=>{$("#qty").textContent=String(qty=Math.max(1,qty-1))};
+  $("#qtyPlus").onclick=()=>{$("#qty").textContent=String(qty=Math.min(50,qty+1))};
+  $("#addSelected").onclick=async()=>{
+    const variantId=select.value;
+    if(!variantId)return;
+    const {data:v,error}=await supabase.from("product_variants").select("id,name,options,price_adjustment_kobo").eq("id",variantId).single();
+    if(error||!v)return;
+    const p=products.find(x=>String(x.id)===String(old.id));
+    cart[idx]={id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:true};
+    sync();
+    location.hash="cart";
+  };
+};
 function cartPage(){
 root.innerHTML='<section class="page-shell cart-page"><a class="back-link" href="#collection">← Continue shopping</a><div class="section-heading"><h1>Your cart.</h1><button id="clearShowCart" class="commerce-switch">Clear cart</button></div><div class="cart-page-layout"><div id="cartRows"></div><aside class="cart-summary"><p class="eyebrow">ORDER SUMMARY</p><div class="commerce-row"><span>Subtotal</span><strong id="cartSubtotal">Price confirmation required</strong></div><p>Delivery fee will be confirmed for your address at checkout.</p><button id="showCheckout" class="button button-dark">Proceed to checkout →</button></aside></div></section>';
-const host=$("#cartRows");host.innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(y=>y.id===x.id);return p?'<article class="showroom-cart-item"><img src="'+esc(p.product_images?.[0]?.image_url||"https://placehold.co/180")+'" alt="'+esc(p.name)+'"><div><a href="'+href(p)+'"><h3>'+esc(p.name)+'</h3></a><p>Variant selected: '+esc(x.variantName||"To be confirmed")+'</p><div class="quantity-control"><button data-dec="'+i+'">−</button><output>'+x.qty+'</output><button data-inc="'+i+'">+</button></div><button class="remove-item" data-remove="'+i+'">Remove</button></div></article>':""}).join(""):'<p>Your cart is empty. Explore the showroom to find your next favourite piece.</p>';
+const host=$("#cartRows");host.innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(y=>y.id===x.id);return p?'<article class="showroom-cart-item"><img src="'+esc(p.product_images?.[0]?.image_url||"https://placehold.co/180")+'" alt="'+esc(p.name)+'"><div><a href="'+href(p)+'"><h3>'+esc(p.name)+'</h3></a><p>Variant selected: '+esc(x.variantName||"To be confirmed")+'</p><div class="quantity-control"><button data-dec="'+i+'">−</button><output>'+x.qty+'</output><button data-inc="'+i+'">+</button></div><a class="commerce-switch" href="'+href(p)+'?edit='+i+'">Change options</a><button class="remove-item" data-remove="'+i+'">Remove</button></div></article>':""}).join(""):'<p>Your cart is empty. Explore the showroom to find your next favourite piece.</p>';
 let total=0;cart.forEach(x=>{const p=products.find(y=>y.id===x.id);if(p?.price_kobo&&!x.requires_quote)total+=(p.price_kobo+(x.price_adjustment_kobo||0))*x.qty});const quoteOnly=cart.some(x=>x.requires_quote);$("#cartSubtotal").textContent=quoteOnly?"Quote required":total?money(total):"Price confirmation required";
 root.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=cart[+b.dataset.dec];x.qty=Math.max(1,x.qty-1);sync();cartPage()});
 root.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{cart[+b.dataset.inc].qty++;sync();cartPage()});
