@@ -14,3 +14,42 @@
 
 /* Commerce and account UI */
 .commerce-modal{position:fixed;inset:0;z-index:80;background:#101a16b8;display:none;align-items:center;justify-content:center;padding:18px}.commerce-modal.show{display:flex}.commerce-panel{position:relative;background:var(--paper);width:min(680px,100%);max-height:90dvh;overflow:auto;padding:34px}.modal-close{position:absolute;right:18px;top:12px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--ink)}.commerce-panel h2{font:500 32px "Playfair Display",serif;margin:0 35px 8px 0}.commerce-panel p{font-size:12px;color:var(--muted);line-height:1.7}.commerce-form{display:grid;gap:13px;margin-top:22px}.commerce-form label{display:grid;gap:7px;font-size:11px;color:var(--muted)}.commerce-form input,.commerce-form textarea,.commerce-form select{padding:13px;border:1px solid var(--line);background:white;color:var(--ink);width:100%}.commerce-form .button{justify-self:start}.commerce-switch{border:0;background:none;text-decoration:underline;color:var(--rust);cursor:pointer;font-size:12px;padding:12px 0}.commerce-list{display:grid;gap:12px;margin:18px 0}.commerce-row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:12px 0;font-size:12px}.commerce-row strong{display:block}.commerce-muted{color:var(--muted);font-size:11px}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.product-price{font-size:12px;color:var(--ink);margin-top:8px}.product-badge{display:inline-block;font-size:9px;letter-spacing:1px;color:#6d786e;margin-top:8px;text-transform:uppercase}.account-actions{display:flex;align-items:center}.account-actions .text-link{white-space:nowrap}@media(max-width:650px){.commerce-panel{padding:28px 20px}.commerce-panel h2{font-size:27px}}
+
+
+/* Full shopping-store header and catalogue controls */
+.store-notice{min-height:32px;background:#18251f;color:#e8e6dd;padding:7px 5%;display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:9px;letter-spacing:.5px}
+.store-notice span:first-child{font-weight:700;letter-spacing:1.6px;color:#d2a183}
+.store-notice a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.site-header{top:0}
+.market-search{display:flex;align-items:center;position:relative;max-width:420px;flex:1;margin:0 26px;border:1px solid var(--line);background:white;min-width:130px}
+.market-search input{width:100%;border:0;background:transparent;padding:12px 38px 12px 14px;outline:none;font-size:11px;color:var(--ink)}
+.market-search .search-symbol{position:absolute;right:42px;color:var(--muted);font-size:18px;pointer-events:none}
+.market-search button{border:0;background:none;padding:7px 12px;color:var(--muted);font-size:18px;cursor:pointer}
+.mobile-search-toggle{display:none}
+.shop-categories{display:flex;justify-content:center;align-items:center;gap:clamp(14px,2.7vw,34px);padding:13px 5%;border-bottom:1px solid var(--line);background:#fff;overflow-x:auto;white-space:nowrap}
+.shop-categories a{font-size:10px;color:#58635b;transition:color .2s}
+.shop-categories a:hover{color:var(--rust)}
+.shopping-benefits{display:grid;grid-template-columns:repeat(3,1fr);padding:25px 10%;background:#fff;border-bottom:1px solid var(--line)}
+.shopping-benefits>div{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;border-right:1px solid var(--line);padding:4px 22px}
+.shopping-benefits>div:last-child{border:0}
+.shopping-benefits span{grid-row:span 2;color:var(--rust);font-size:10px}
+.shopping-benefits strong{font:500 15px "Playfair Display",serif}
+.shopping-benefits small{color:var(--muted);font-size:9px;margin-top:4px}
+.catalog-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:35px}
+.catalog-toolbar p{margin:0;color:var(--muted);font-size:11px}
+.catalog-toolbar p strong{color:var(--ink);font-size:13px}
+.catalog-toolbar label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:10px}
+.catalog-toolbar select{border:1px solid var(--line);background:#fff;padding:10px;color:var(--ink);font-size:10px}
+.collection .filters{margin-top:22px}
+.product-kind{position:absolute;top:12px;left:12px;background:#faf9f2ed;color:#59665c;padding:7px 9px;font-size:8px;letter-spacing:.7px;text-transform:uppercase}
+.save-product{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#4b554d;font-size:19px;cursor:pointer;box-shadow:0 2px 10px #0001}
+.save-product.saved{color:#a34f46}
+.wishlist-open{font-size:24px}
+.saved-list{display:grid;gap:10px;margin-top:18px}
+.saved-item{display:grid;grid-template-columns:76px 1fr auto;gap:13px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.saved-item img{width:76px;height:76px;object-fit:cover}
+.saved-item strong{font:500 15px "Playfair Display",serif}
+.saved-item p{margin:5px 0;font-size:10px}
+.saved-item .button{padding:10px 12px;font-size:9px}
+@media(max-width:900px){.market-search{margin:0 12px}.shop-categories{justify-content:flex-start}.shopping-benefits{padding-inline:4%}}
+@media(max-width:650px){.store-notice{justify-content:center;font-size:8px}.store-notice span:first-child{display:none}.site-header{position:sticky;top:0}.market-search{display:none;position:absolute;top:70px;left:0;right:0;margin:0;max-width:none;width:100%;z-index:25}.market-search.show{display:flex}.mobile-search-toggle{display:block}.shop-categories{padding:12px 6%;gap:20px}.shopping-benefits{padding:18px 5%;grid-template-columns:1fr;gap:13px}.shopping-benefits>div{border-right:0;border-bottom:1px solid var(--line);padding:7px 2px 12px}.shopping-benefits>div:last-child{border:0}.catalog-toolbar{align-items:flex-start;flex-direction:column}.saved-item{grid-template-columns:58px 1fr auto;gap:9px}.saved-item img{width:58px;height:58px}.saved-item .button{padding:9px 8px}}
