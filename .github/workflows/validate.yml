@@ -12,7 +12,9 @@ jobs:
         with:
           node-version: 22
       - name: Check storefront JavaScript syntax
-        run: node --input-type=module --check < app.js
+        run: |
+          node --input-type=module --check < app.js
+          node --input-type=module --check < showroom.js
       - name: Check Supabase module syntax
         run: |
           node --input-type=module --check < supabase/config.js
@@ -22,5 +24,7 @@ jobs:
           test -s index.html
           test -s styles.css
           test -s app.js
+          test -s showroom.js
+          grep -q 'type="module" src="showroom.js"' index.html
           grep -q 'type="module" src="app.js"' index.html
           grep -q 'SUPABASE_PUBLISHABLE_KEY' supabase/config.js
