@@ -6,6 +6,24 @@ let products=[], cart=JSON.parse(localStorage.getItem("ozi-cart-v2")||"[]"), act
 const root=document.createElement("div"); root.id="showroomApp"; root.hidden=true; document.querySelector("main").after(root);
 function sync(){localStorage.setItem("ozi-cart-v2",JSON.stringify(cart));window.oziCart=cart;document.dispatchEvent(new CustomEvent("ozi:cart-updated",{detail:cart}));const n=$("#cartCount");if(n)n.textContent=cart.reduce((a,x)=>a+x.qty,0)}
 const href=p=>"#product/"+encodeURIComponent(p.slug||p.id);
+document.querySelectorAll("[data-shop-category]").forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault();
+  active=a.dataset.shopCategory;
+  location.hash="showroom";
+  showroom();
+}));
+const headerSearch=$("#searchInput");
+if(headerSearch) headerSearch.addEventListener("input",e=>{
+  search=e.target.value;
+  location.hash="showroom";
+  showroom();
+});
+$("#searchClose")?.addEventListener("click",()=>{
+  search="";
+  if(headerSearch) headerSearch.value="";
+  showroom();
+});
+
 async function load(){const q=await supabase.from("products").select("id,name,slug,description,price_kobo,fulfilment,requires_quote,dimensions,materials,category:categories(name),product_images(image_url,alt_text,is_primary,sort_order)").eq("is_active",true).order("is_featured",{ascending:false});if(!q.error)products=q.data||[]}
 function route(){const h=location.hash.slice(1);if(h==="cart"||h.startsWith("product/")){root.hidden=false;document.querySelector("main").hidden=true;if(h==="cart")cartPage();else productPage(decodeURIComponent(h.slice(8)))}else if(h==="showroom"){document.querySelector("main").hidden=true;root.hidden=false;showroom()}else{root.hidden=true;document.querySelector("main").hidden=false}}
 function showroom(){
