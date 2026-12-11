@@ -60,24 +60,11 @@ $("#addSelected").disabled=!v;
 $("#addSelected").textContent=v?(p.requires_quote?"Add design to quote cart →":"Add selected option to cart →"):"Choose an option first";
 if(!v){hero.style.filter="none";if(preview)preview.textContent="Choose a colour or finish to preview it on this product.";return}
 const opts=v.options||{}, exactImage=opts.image_url||opts.preview_image_url||"";
-if(exactImage){hero.src=exactImage;hero.style.filter="none"}
-else{
- const key=String(opts.preview_tint||opts.colour||opts.color||opts.finish||"").toLowerCase();
- const filters=[
-  [/walnut|mahogany|cherry|dark wood/,"sepia(.48) saturate(1.25) brightness(.78)"],
-  [/oak|wood|natural|beech|teak/,"sepia(.34) saturate(1.12) brightness(.96)"],
-  [/white|ivory|cream/,"grayscale(.12) brightness(1.18)"],
-  [/black|charcoal|graphite/,"grayscale(.65) brightness(.62)"],
-  [/grey|gray|silver/,"grayscale(.75) brightness(.92)"],
-  [/blue|navy/,"sepia(.15) hue-rotate(165deg) saturate(1.25)"],
-  [/green|olive/,"sepia(.2) hue-rotate(55deg) saturate(1.25)"],
-  [/beige|sand|tan/,"sepia(.32) saturate(.82) brightness(1.04)"]
- ];
- hero.style.filter=(filters.find(([re])=>re.test(key))||[])[1]||"none";
-}
-if(preview)preview.textContent="Preview: "+Object.entries(opts).filter(([k,val])=>!["image_url","preview_image_url","preview_tint"].includes(k)&&typeof val!=="object").map(([k,val])=>k.replace(/_/g," ")+": "+val).join(" · ")+(exactImage?" · exact variant image":" · visual colour preview");
+hero.style.filter="none";
+if(exactImage)hero.src=exactImage;
+if(preview)preview.textContent=Object.entries(opts).filter(([k,val])=>!["image_url","preview_image_url","preview_tint"].includes(k)&&typeof val!=="object").map(([k,val])=>k.replace(/_/g," ")+": "+val).join(" · ")+" · Illustrative specification only. Confirm the exact sample with Ozi Furniture.";
 };
-$("#addSelected").onclick=()=>{const v=variants.find(x=>x.id===$("#variant").value);if(!v){window.open("https://wa.me/2349155509005?text="+encodeURIComponent("Hello Ozi Furniture, please help me choose options and get a quote for "+p.name+"."),"_blank","noopener");return}const old=cart.find(x=>x.id===p.id&&x.variantId===v.id);if(old)old.qty+=qty;else cart.push({id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:true});sync();location.hash="cart"};
+$("#addSelected").onclick=()=>{const v=variants.find(x=>x.id===$("#variant").value);if(!v){window.open("https://wa.me/2349155509005?text="+encodeURIComponent("Hello Ozi Furniture, please help me choose options and get a quote for "+p.name+"."),"_blank","noopener");return}const old=cart.find(x=>x.id===p.id&&x.variantId===v.id);if(old)old.qty+=qty;else cart.push({id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:!String(v.id).startsWith("display-")});sync();location.hash="cart"};
 root.querySelectorAll("[data-image]").forEach(b=>b.onclick=()=>{$("#detailHero").src=b.dataset.image});
 }
 
