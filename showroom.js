@@ -46,7 +46,8 @@ function makeDisplayVariants(p){
  else return null;
  return rows.map((r,i)=>({id:"display-"+i,name:r.name,options:r.options,price_adjustment_kobo:0,is_display_option:true}));
 }
-\nasync function productPage(key){
+
+async function productPage(key){
 let p=products.find(x=>String(x.id)===key||x.slug===key);
 if(!p){root.innerHTML='<section class="page-shell">Loading product details…</section>';let q=await supabase.from("products").select("id,name,slug,description,price_kobo,fulfilment,requires_quote,dimensions,materials,category:categories(name),product_images(image_url,alt_text,is_primary,sort_order)").eq("slug",key).maybeSingle();if(!q.data)q=await supabase.from("products").select("id,name,slug,description,price_kobo,fulfilment,requires_quote,dimensions,materials,category:categories(name),product_images(image_url,alt_text,is_primary,sort_order)").eq("id",key).maybeSingle();p=q.data}
 if(!p){root.innerHTML='<section class="page-shell"><h1>Product not found</h1><a href="#collection">Back to showroom</a></section>';return}
