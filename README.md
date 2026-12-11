@@ -16,7 +16,7 @@ A responsive, Supabase-connected furniture storefront for Ozi Furniture, based i
 
 The admin panel is available from the account dialog after the owner account is assigned the `admin` role.
 
-1. Register the owner's account on the website and confirm the email.
+1. Register the owner's account on the website. Email confirmation depends on the Supabase Auth project setting. The owner preference is to disable mandatory email confirmation in Supabase Dashboard → Authentication → Providers → Email → Confirm email. This project-level setting is not changed by the website code.
 2. In Supabase Dashboard → Authentication → Users, copy the owner's UUID.
 3. In SQL Editor, run the following after replacing the placeholder with that exact UUID:
 
