@@ -1,31 +1,83 @@
--- Ozi Furniture: representative catalogue imagery
--- Pexels photos are free to use under the Pexels license.
--- These are inspiration/reference photos, not photographs of Ozi Furniture stock.
--- Run only when approving the feature branch database update.
+-- Ozi Furniture product imagery
+-- Free Pexels photos selected by product type. These are representative catalogue visuals.
+-- Product cards do not display repetitive photo-pending labels.
+-- Run against the feature branch database only.
 
+with image_map as (
+  select
+    p.id as product_id,
+    p.name as product_name,
+    case
+      -- Beds and bedroom furniture
+      when p.name ilike '%bedframe%' or p.name ilike '%bed%' or p.name ilike '%headboard%'
+        then 'https://images.pexels.com/photos/36887757/pexels-photo-36887757.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%nightstand%' or p.name ilike '%bedside%' or p.name ilike '%drawer%' or p.name ilike '%dressing table%' or p.name ilike '%vanity%'
+        then 'https://images.pexels.com/photos/6585605/pexels-photo-6585605.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%wardrobe%' or p.name ilike '%closet%' or p.name ilike '%linen storage%'
+        then 'https://images.pexels.com/photos/38697208/pexels-photo-38697208.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%shoe cabinet%' or p.name ilike '%coat cabinet%' or p.name ilike '%storage cupboard%'
+        then 'https://images.pexels.com/photos/6782465/pexels-photo-6782465.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- Living room seating
+      when p.name ilike '%four-piece%' or p.name ilike '%complete four-piece%' or p.name ilike '%coordinated sofa%'
+        then 'https://images.pexels.com/photos/18470963/pexels-photo-18470963.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%sectional%' or p.name ilike '%l-shaped%' or p.name ilike '%u-shaped%'
+        then 'https://images.pexels.com/photos/8045883/pexels-photo-8045883.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%sofa%' or p.name ilike '%couch%' or p.name ilike '%loveseat%'
+        then 'https://images.pexels.com/photos/32421758/pexels-photo-32421758.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%armchair%' or p.name ilike '%accent chair%' or p.name ilike '%recliner%'
+        then 'https://images.pexels.com/photos/7598117/pexels-photo-7598117.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- Dining furniture
+      when p.name ilike '%dining chair%'
+        then 'https://images.pexels.com/photos/5706134/pexels-photo-5706134.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%dining%' or p.name ilike '%buffet%' or p.name ilike '%sideboard%'
+        then 'https://images.pexels.com/photos/5706183/pexels-photo-5706183.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- Kitchen cabinetry
+      when p.name ilike '%kitchen%' or p.name ilike '%pantry%' or p.name ilike '%oven housing%' or p.name ilike '%appliance garage%'
+        then 'https://images.pexels.com/photos/14614482/pexels-photo-14614482.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- Office furniture
+      when p.name ilike '%office%' or p.name ilike '%desk%' or p.name ilike '%workstation%' or p.name ilike '%reception%'
+        then 'https://images.pexels.com/photos/24245782/pexels-photo-24245782.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%bookcase%' or p.name ilike '%shelf%' or p.name ilike '%shelving%'
+        then 'https://images.pexels.com/photos/2883049/pexels-photo-2883049.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- TV units, centre tables and living room storage
+      when p.name ilike '%tv%' or p.name ilike '%media unit%' or p.name ilike '%display cabinet%'
+        then 'https://images.pexels.com/photos/6020432/pexels-photo-6020432.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      when p.name ilike '%table%' or p.name ilike '%console%'
+        then 'https://images.pexels.com/photos/5490341/pexels-photo-5490341.jpeg?auto=compress&cs=tinysrgb&w=1200'
+
+      -- Decorative panels and dividers
+      when p.name ilike '%panel%' or p.name ilike '%divider%' or p.name ilike '%mirror%'
+        then 'https://images.pexels.com/photos/6970048/pexels-photo-6970048.jpeg?auto=compress&cs=tinysrgb&w=1200'
+      else null
+    end as image_url
+  from public.products p
+  where p.is_active = true
+),
+prepared as (
+  select product_id, product_name, image_url
+  from image_map
+  where image_url is not null
+)
 insert into public.product_images (product_id, image_url, alt_text, sort_order, is_primary)
 select
-  p.id,
-  m.image_url,
-  m.alt_text,
+  product_id,
+  image_url,
+  product_name || ' furniture design',
   0,
   true
-from public.products p
-join public.categories c on c.id = p.category_id
-join (
-  values
-    ('Bedroom', 'https://images.pexels.com/photos/36887757/pexels-photo-36887757.jpeg?cs=srgb&dl=pexels-doan-thanh-binh-2147604563-36887757.jpg&fm=jpg', 'Bedroom furniture inspiration, including a bed and fitted wardrobe. Representative image, not an Ozi Furniture product photo. Photo by DOAN THANH BINH via Pexels.'),
-    ('Wardrobes & Storage', 'https://images.pexels.com/photos/7214465/pexels-photo-7214465.jpeg?cs=srgb&dl=pexels-artbovich-7214465.jpg&fm=jpg', 'Modern wardrobe and storage inspiration. Representative image, not an Ozi Furniture product photo. Photo by Max Vakhtbovych via Pexels.'),
-    ('Kitchen', 'https://images.pexels.com/photos/14614482/pexels-photo-14614482.jpeg?cs=srgb&dl=pexels-hiba-q-omar-106562569-14614482.jpg&fm=jpg', 'Modern kitchen cabinetry inspiration. Representative image, not an Ozi Furniture product photo. Photo by Hiba Q. Omar via Pexels.'),
-    ('Dining', 'https://images.pexels.com/photos/3773571/pexels-photo-3773571.png?cs=srgb&dl=pexels-curtis-adams-1694007-3773571.jpg&fm=jpg', 'Dining table and chairs inspiration. Representative image, not an Ozi Furniture product photo. Photo by Curtis Adams via Pexels.'),
-    ('Living Room', 'https://images.pexels.com/photos/5490341/pexels-photo-5490341.jpeg?cs=srgb&dl=pexels-rachel-claire-5490341.jpg&fm=jpg', 'Living room sofa and armchair inspiration. Representative image, not an Ozi Furniture product photo. Photo by Rachel Claire via Pexels.'),
-    ('Office', 'https://images.pexels.com/photos/6670865/pexels-photo-6670865.jpeg?cs=srgb&dl=pexels-huy-quang-nguy-n-18652822-6670865.jpg&fm=jpg', 'Home office desk and shelving inspiration. Representative image, not an Ozi Furniture product photo. Photo by Huy Quang Nguyen via Pexels.'),
-    ('Décor', 'https://images.pexels.com/photos/6020432/pexels-photo-6020432.jpeg?cs=srgb&dl=pexels-yair-elgazar-7861228-6020432.jpg&fm=jpg', 'TV console and media wall inspiration. Representative image, not an Ozi Furniture product photo. Photo by Yair Elgazar via Pexels.')
-) as m(category_name, image_url, alt_text) on m.category_name = c.name
-where p.is_active = true
-  and not exists (
-    select 1
-    from public.product_images pi
-    where pi.product_id = p.id
-      and pi.image_url = m.image_url
-  );
+from prepared
+where not exists (
+  select 1 from public.product_images pi where pi.product_id = prepared.product_id
+);
+
+-- Photo sources are Pexels free-stock photo pages:
+-- 36887757 (DOAN THANH BINH), 6585605 / 38697208 / 6782465 (Max Vakhtbovych),
+-- 18470963 (Alan Antony), 8045883 (Erik Mclean), 32421758 (The Ghazi),
+-- 7598117 (Max Vakhtbovych), 5706134 / 5706183 (Pavel Danilyuk),
+-- 14614482 (Hiba Q. Omar), 24245782 (Curtis Adams), 2883049 (Karl Solano),
+-- 6020432 (Yair Elgazar), 5490341 (Rachel Claire), 6970048 (Max Vakhtbovych).
