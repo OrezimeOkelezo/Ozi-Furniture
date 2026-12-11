@@ -98,10 +98,15 @@ productPage=async function(routeKey){
   $("#addSelected").onclick=async()=>{
     const variantId=select.value;
     if(!variantId)return;
-    const {data:v,error}=await supabase.from("product_variants").select("id,name,options,price_adjustment_kobo").eq("id",variantId).single();
-    if(error||!v)return;
     const p=products.find(x=>String(x.id)===String(old.id));
-    cart[idx]={id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:true};
+    if(variantId.startsWith("display-")){
+      const v=makeDisplayVariants(p)?.find(x=>x.id===variantId);if(!v)return;
+      cart[idx]={id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:0,requires_quote:true,qty,db:false};
+    }else{
+      const {data:v,error}=await supabase.from("product_variants").select("id,name,options,price_adjustment_kobo").eq("id",variantId).single();
+      if(error||!v)return;
+      cart[idx]={id:p.id,variantId:v.id,variantName:v.name,options:v.options||{},price_kobo:p.price_kobo,price_adjustment_kobo:v.price_adjustment_kobo||0,requires_quote:p.requires_quote,qty,db:true};
+    }
     sync();
     location.hash="cart";
   };
