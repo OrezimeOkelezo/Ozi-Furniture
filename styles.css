@@ -199,3 +199,5 @@ body{background:var(--paper)}
 .collection .product-price,.collection .product-badge{font-size:11px}
 }
 @media(max-width:390px){.reference-hero h1{font-size:34px}.hero-side-card{width:116px}.category-tiles a{height:78px}}
+
+.menu-toggle{display:none!important}
